@@ -1,0 +1,22 @@
+body{
+        background-image: url("https://d1q5r6jf4yxfe1.cloudfront.net/public/Imagem/2022/12/07/rio-sao-francisco_capa.jpg");
+        background-repeat: no-repeat;
+        background-color: #cccccc;
+        background-position: center;
+}
+#app-container{
+    align-items: center;
+    justify-content: center;
+    display: flex;
+}
+#login-form{
+    max-width: max-content;
+    border-radius: 5px;
+    padding: 10px;
+    background-color: rgba(113, 255, 48, 0.736);
+    text-align: center;
+}
+input{
+    border-radius: 25px;
+    margin: 10px;
+}

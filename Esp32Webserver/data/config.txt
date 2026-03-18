@@ -1,0 +1,4 @@
+wifi_ssid=caprinovi/nesatec
+wifi_pass=C@prinovi
+user_login=agricultor
+user_pass=123

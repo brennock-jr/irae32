@@ -1,23 +1,41 @@
+#include <AsyncTCP.h>
+#include <ESPAsyncWebServer.h>//Para o servidor web assíncrono que vamos usar
 #include <Arduino.h>
 #include <WiFi.h> //Pra usar o wifi
 #include <LittleFS.h> //Isso é pra acessar o arquivo de texto com a senha do wifi
 //Falando nisso, essa implementação de LittleFS está meio capenga, ela não faz tudo o que o Spiffs faz
 
+
 String readConfigKey(const String& conteudo,const String& chave );//Lê a configuração do wifi contido no /data/wifi.txt
-void startEmergencyMode();
+
 
 //Abrindo o server na porta 80
-WiFiServer server(80);
+AsyncWebServer server(80);
+AsyncWebSocket ws ("/ws"); //Estabelecendo o websocket em ws://[ip-do-esp]/ws
+AsyncEventSource events("/events"); //Source dos eventos mandados pelo servidor
+//Funções para tratar as requisições http
+void onRequest(AsyncWebServerRequest *request){
+  //Requisição não especificada
+  request->send(404);
+}
+void onUpload(AsyncWebServerRequest *request, String filename, size_t index, uint8_t *data, size_t len, bool final){
+  //Handle upload
+}
+void onBody(AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total){
+
+}
+void onEvent(AsyncWebSocket * server, AsyncWebSocketClient * client, AwsEventType type, void * arg, uint8_t *data, size_t len){
+  
+}
+
 
 String header; //Essa variável guarda a requisição HTTP
 
-//Sincronização através do relógio integrado
-unsigned long tempoAtual = millis();
-unsigned long tempoPrevio = 0;
-const long timeOut = 2000;//Em milisegundos
 
 void setup() {
   Serial.begin(115200);
+  WiFi.mode(WIFI_STA);
+  String token_autenticacao="";
   delay(500);
   if (!LittleFS.begin(true)) {
     Serial.println("FALHA! ao iniciar LittleFS!\n");
@@ -50,17 +68,26 @@ void setup() {
 
   Serial.print("Conectado à: "+ ssid);
   Serial.println(WiFi.localIP());
+  //Conectando o ESPAsyncWebServer
+    //Adicionando o websocket
+  ws.onEvent(onEvent);
+  server.addHandler(&ws);
+    //AsyncEventSource
+  server.addHandler(&events);
+    //Respondendo a requisições
+  server.on("/",HTTP_GET, [](AsyncWebServerRequest* req){
+    req->send(LittleFS,"login.html","text/html")
+  });
+  server.on("/login",HTTP_GET,[](AsyncWebServerRequest* req){
+    
+  });
+  //Gerando token random para autenticar o usuário
+  token_autenticacao = String(random(100000,999999))
   server.begin();
 }
 
 void loop() {
-  WiFiClient cliente = server.available();//Espera um cliente conectar nessa iteração do loop
-  if(!cliente){ //Nenhum cliente conectou, o programa libera para a próxima vez
-    return;
-  }
-  String requisicao = "";
-  unsigned long inicio = millis();
-  if(client.connected)
+ 
 }
 
 String readConfigKey(const String& conteudo, const String& chave){
