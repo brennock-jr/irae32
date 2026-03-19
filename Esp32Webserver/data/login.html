@@ -10,14 +10,38 @@
         <div id="app-container">
             <div id="login-form">
                 <h3>Login sistema IRAE32<br></h3>
-                <form>
+                <form method="POST" action="/login">
                     <label for="usuario">Usuário:</label><br>
-                    <input type="text" id="usuario" name="usuario"><br>
+                    <input type="text" name="usuario" placeholder="Insira Usuário"><br>
                     <label for="senha">Senha:</label><br>
-                    <input type="text" id="senha" name="senha"><br>
+                    <input type="password" name="senha" placeholder="Insira Senha"><br>
                     <input type="submit" id="submit" name="submit">
                 </form>
             </div>
+            <script>
+                document.querySelector("form").addEventListener("submit",function(e){
+                    e.preventDefault();
+                    const user = document.querySelector("[name=usuario]").value;
+                    const pass = document.querySelector("[name=senha]").value;
+                    fetch("/login",{
+                        method: "POST",
+                        header: {"Content-Type":"application/x-www-form-urlencoded"},
+                        body: "user="+ user + "&pass="+pass
+                    })
+                    .then(res=>{
+                        if(res.ok) return res.text();
+                        throw new Error("Credenciais inválidas");
+                    })
+                    .then(token=>{
+                        localStorage.setItem("token",token);
+                        window.location.href = "/dashboard"
+                    })
+                    .catch(err=>{
+                        alert(err.message);
+                    })
+
+                })
+            </script>
         </div>
     </body>
 </html>

@@ -1,6 +1,4 @@
 body{
-        background-image: url("https://d1q5r6jf4yxfe1.cloudfront.net/public/Imagem/2022/12/07/rio-sao-francisco_capa.jpg");
-        background-repeat: no-repeat;
         background-color: #cccccc;
         background-position: center;
 }
@@ -9,14 +7,44 @@ body{
     justify-content: center;
     display: flex;
 }
-#login-form{
-    max-width: max-content;
-    border-radius: 5px;
-    padding: 10px;
-    background-color: rgba(113, 255, 48, 0.736);
+#login-form {
+    margin-top: 15vh;
+    border-radius: 8px;
+    padding: 36px;
+    background-color: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(6px);
     text-align: center;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+    min-width: 280px;
 }
-input{
+#login-form h3{
+    text-align: center;
+    color: rgb(8, 147, 147);
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.651);
+    font-size: 28px;
+}
+
+input[type="text"], input[type="password"] {
+    width: 100%;
+    padding: 8px 14px;
     border-radius: 25px;
-    margin: 10px;
+    border: 1px solid #4ead79b3;
+    margin: 8px 0;
+    font-size: 15px;
+}
+
+input[type="submit"] {
+    margin-top: 14px;
+    width: 100%;
+    padding: 9px;
+    border-radius: 25px;
+    border: none;
+    background-color: #2e7d32;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+input[type="submit"]:hover {
+    background-color: #1b5e20;
 }

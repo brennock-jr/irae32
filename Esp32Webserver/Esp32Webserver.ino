@@ -6,53 +6,70 @@
 //Falando nisso, essa implementação de LittleFS está meio capenga, ela não faz tudo o que o Spiffs faz
 
 
-String readConfigKey(const String& conteudo,const String& chave );//Lê a configuração do wifi contido no /data/wifi.txt
+String readConfigKey(const String& conteudo,const String& chave );//Lê a configuração do wifi contido no /data/config.txt
 
+String user_login = "";
+String user_pass = "";
+String token_autenticacao = "";
 
 //Abrindo o server na porta 80
 AsyncWebServer server(80);
-AsyncWebSocket ws ("/ws"); //Estabelecendo o websocket em ws://[ip-do-esp]/ws
-AsyncEventSource events("/events"); //Source dos eventos mandados pelo servidor
-//Funções para tratar as requisições http
-void onRequest(AsyncWebServerRequest *request){
-  //Requisição não especificada
-  request->send(404);
-}
-void onUpload(AsyncWebServerRequest *request, String filename, size_t index, uint8_t *data, size_t len, bool final){
-  //Handle upload
-}
-void onBody(AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total){
-
-}
-void onEvent(AsyncWebSocket * server, AsyncWebSocketClient * client, AwsEventType type, void * arg, uint8_t *data, size_t len){
-  
-}
-
 
 String header; //Essa variável guarda a requisição HTTP
+
+void setupRoutes(){
+  //Rotas pra onde o servidor irá responder
+  server.on("/",HTTP_GET,([]AsyncWebServerRequest* req){
+    //Responde quando usuário acessar o ip do dispositivo
+    req->send(LittleFS,"login.html","text/html");
+  });
+
+  server.on("/login",HTTP_POST,[]AsyncWebServerRequest* req{
+    //Quando o usuário digitar a senha
+    if(!req->hasParam("usuario",true) || !req->hasParam("senha",true)){
+      req->send(400,"text/play","Usuário ou Senha ausentes!");
+      return;
+    }
+    String usuario = req->getParam("usuario",true)->value();
+    String senha = req->getParam("senha",true)->value();
+    if(usuario == user_login && senha == user_pass){
+      req->send(200,"text/plain",token_autenticacao);
+    }else{
+      req->send(401,"text/plain","Credenciais inválidas!");
+    }
+  });
+  server.on("/dashboard",HTTP_GET,[](AsyncWebServerRequest* req){
+    req->send
+  });
+}
 
 
 void setup() {
   Serial.begin(115200);
   WiFi.mode(WIFI_STA);
-  String token_autenticacao="";
+
+  //Token de login
+  token_autenticacao = String(random(100000,999999));
   delay(500);
+  //////////////////Testes iniciais//////////////////////
   if (!LittleFS.begin(true)) {
     Serial.println("FALHA! ao iniciar LittleFS!\n");
     return;
   }
   Serial.println("LittleFS Montado com sucesso!");
-  if(!LittleFS.exists("/wifi.txt")){
+  if(!LittleFS.exists("/config.txt")){
     Serial.println("Dados de wifi ausentes!\nNão é possível conectar à rede");
     return;
   }
-  File file = LittleFS.open("/wifi.txt");
+  File file = LittleFS.open("/config.txt");
   if(!file){
     Serial.println("Problemas ao abrir arquivo de wifi!");
   }
+  /////////////////////////////////////////
+
   String conteudo = file.readString();
   file.close();
-  //Pega o ssid e a senha do arquivo wifi.txt
+  //Pega o ssid e a senha do arquivo config.txt para conectar ao WIFI
   String ssid = readConfigKey(conteudo,"wifi_ssid");
   String pass = readConfigKey(conteudo,"wifi_pass");
   WiFi.begin(ssid,pass);
@@ -65,24 +82,13 @@ void setup() {
       Serial.print("\nNão Foi possível conectar à Rede :/");
     }
   }
-
   Serial.print("Conectado à: "+ ssid);
   Serial.println(WiFi.localIP());
-  //Conectando o ESPAsyncWebServer
-    //Adicionando o websocket
-  ws.onEvent(onEvent);
-  server.addHandler(&ws);
-    //AsyncEventSource
-  server.addHandler(&events);
-    //Respondendo a requisições
-  server.on("/",HTTP_GET, [](AsyncWebServerRequest* req){
-    req->send(LittleFS,"login.html","text/html")
-  });
-  server.on("/login",HTTP_GET,[](AsyncWebServerRequest* req){
-    
-  });
-  //Gerando token random para autenticar o usuário
-  token_autenticacao = String(random(100000,999999))
+  //Obtendo o usuário autorizado de config.txt
+  user_login = readConfigKey(conteudo,"user_login");
+  user_pass = readConfigKey(conteudo,"user_pass");
+
+  setupRoutes();
   server.begin();
 }
 
